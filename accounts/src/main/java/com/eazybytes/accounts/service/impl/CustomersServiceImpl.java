@@ -23,15 +23,15 @@ public class CustomersServiceImpl implements ICustomersService {
     private LonasFeignClient lonasFeignClient;
 
     @Override
-    public CustomerDetailsDto fetchCustomerDetails(String mobileNumber) {
+    public CustomerDetailsDto fetchCustomerDetails(String mobileNumber, String correlationId) {
         Customer customer = customerRepository.findByMobileNumber(mobileNumber).orElseThrow(
                 () -> new ResourceNotFoundException("Customer", "mobileNumber", mobileNumber)
         );
         Accounts accounts = accountsRepository.findByCustomerId(customer.getCustomerId()).orElseThrow(
                 () -> new ResourceNotFoundException("Account", "customerId", customer.getCustomerId().toString())
         );
-        CardsDto cardsDto = cardsFeignClient.fetchCardDetails(mobileNumber).getBody();
-        LoansDto loansDto = lonasFeignClient.fetchLoanDetails(mobileNumber).getBody();
+        CardsDto cardsDto = cardsFeignClient.fetchCardDetails(correlationId, mobileNumber).getBody();
+        LoansDto loansDto = lonasFeignClient.fetchLoanDetails(correlationId, mobileNumber).getBody();
         CustomerDetailsDto customerDto = CustomerMapper.mapToCustomerDetailsDto(customer, new CustomerDetailsDto());
         customerDto.setAccountsDto(AccountsMapper.mapToAccountsDto(accounts, new AccountsDto()));
         customerDto.setCardsDto(cardsDto);
