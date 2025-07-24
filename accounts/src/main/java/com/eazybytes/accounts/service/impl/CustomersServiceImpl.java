@@ -34,8 +34,14 @@ public class CustomersServiceImpl implements ICustomersService {
         LoansDto loansDto = lonasFeignClient.fetchLoanDetails(correlationId, mobileNumber).getBody();
         CustomerDetailsDto customerDto = CustomerMapper.mapToCustomerDetailsDto(customer, new CustomerDetailsDto());
         customerDto.setAccountsDto(AccountsMapper.mapToAccountsDto(accounts, new AccountsDto()));
-        customerDto.setCardsDto(cardsDto);
-        customerDto.setLoansDto(loansDto);
+        if(cardsDto != null) {
+            customerDto.setCardsDto(cardsDto);
+        }
+
+        if(loansDto != null) {
+            customerDto.setLoansDto(loansDto);
+        }
+        
         return customerDto;
     }
 }

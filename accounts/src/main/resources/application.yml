@@ -21,6 +21,11 @@ spring:
     port: 5672
     username: guest
     password: guest
+  cloud:
+    openfeign:
+      compression:
+        request:
+          enabled: true
 
 logging:
   level:
@@ -70,3 +75,35 @@ info:
     name: "accounts"
     description: "Eazy Bank Accounts Application"
     version: "1.0.0"
+
+resilience4j.circuitbreaker:
+  configs:
+    defaults:
+      sliding-window-size: 10
+      permitted-number-of-calls-in-half-open-state: 2
+      failure-rate-threshold: 50
+      wait-duration-in-open-state:
+        nanos: 10000
+
+resilience4j.retry:
+      configs:
+          defaults:
+            max-attempts: 3
+            wait-duration:
+              nanos: 500
+            enable-exponential-backoff: true
+            exponential-backoff-multiplier: 2
+            ignore-exceptions:
+              - java.lang.NullPointerException
+              - java.util.NoSuchElementException
+            retry-exceptions:
+              - java.util.concurrent.TimeoutException
+resilience4j.ratelimiter:
+    configs:
+      defaul:
+        timeout-duration:
+          nanos: 1000
+        limit-refresh-period:
+          nanos: 5000
+        limit-for-period: 1
+

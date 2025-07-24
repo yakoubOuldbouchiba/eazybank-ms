@@ -21,7 +21,11 @@ public class ResponseTraceFilter {
             return chain.filter(exchange).then(Mono.fromRunnable(()->{
                 HttpHeaders req = exchange.getRequest().getHeaders();
                 String correlationId = filterUtility.getCorrelationId(req);
-                log.debug("Response Trace Filter: Correlation Id : ({})",correlationId);
+                if(exchange.getResponse().getHeaders().containsKey("Correlation_ID")){
+                    exchange.getResponse().getHeaders().set("Correlation_ID",correlationId);
+                    log.debug("Response Trace Filter: Correlation Id : ({})",correlationId);
+                }
+
             }));
         };
     }
