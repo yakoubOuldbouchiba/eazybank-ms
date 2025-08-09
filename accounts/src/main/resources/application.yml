@@ -98,12 +98,11 @@ resilience4j.retry:
               - java.util.NoSuchElementException
             retry-exceptions:
               - java.util.concurrent.TimeoutException
+              -
 resilience4j.ratelimiter:
-    configs:
-      defaul:
-        timeout-duration:
-          nanos: 1000
-        limit-refresh-period:
-          nanos: 5000
-        limit-for-period: 1
+  configs:
+    default:
+      timeout-duration: 0        # or "1s", "500ms"
+      limit-refresh-period: 60s     # or "5s"
+      limit-for-period: 1
 
