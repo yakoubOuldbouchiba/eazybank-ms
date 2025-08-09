@@ -45,7 +45,7 @@ public class GatewayserverApplication {
 								.filters(f -> f.rewritePath("/eazybank/accounts/(?<segment>.*)", "/${segment}")
 										.addResponseHeader("X-Response-Time", LocalDateTime.now().toString())
 										.circuitBreaker(c -> c.setName("accountsCircuitBreaker").setFallbackUri("forward:/contactSupport"))
-										.metadata(RESPONSE_TIMEOUT_ATTR, 200)
+										.metadata(RESPONSE_TIMEOUT_ATTR, 20000)
 										.metadata(CONNECT_TIMEOUT_ATTR, 200)
 								)
 
@@ -60,7 +60,7 @@ public class GatewayserverApplication {
 												.setBackoff(Duration.ofMillis(100), Duration.ofMillis(1000),2, true)
 										)
 								)
-								.metadata(RESPONSE_TIMEOUT_ATTR, 200)
+								.metadata(RESPONSE_TIMEOUT_ATTR, 20000)
 								.metadata(CONNECT_TIMEOUT_ATTR, 200)
 								.uri("lb://loans"))
 				.route(p ->
@@ -70,7 +70,7 @@ public class GatewayserverApplication {
 										.requestRateLimiter(config -> config.setRateLimiter(redisRateLimiter()).setKeyResolver(userKeyResolver()))
 								)
 
-								.metadata(RESPONSE_TIMEOUT_ATTR, 200)
+								.metadata(RESPONSE_TIMEOUT_ATTR, 20000)
 								.metadata(CONNECT_TIMEOUT_ATTR, 200)
 								.uri("lb://cards"))
 				.build();
