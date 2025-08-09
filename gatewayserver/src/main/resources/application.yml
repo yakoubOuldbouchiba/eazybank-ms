@@ -62,5 +62,5 @@ resilience4j.circuitbreaker:
       sliding-window-size: 10
       permitted-number-of-calls-in-half-open-state: 2
       failure-rate-threshold: 50
-      wait-duration-in-open-state: 10000
+      wait-duration-in-open-state: 10s
 
