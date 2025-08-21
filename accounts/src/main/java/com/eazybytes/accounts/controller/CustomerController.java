@@ -38,8 +38,9 @@ public class CustomerController {
                                                                     @RequestParam
                                                                    @Pattern(regexp="(^$|[0-9]{10})",message = "Mobile number must be 10 digits")
                                                                  String mobileNumber){
-        logger.debug("fetchCustomerDetails: correlationId: {}, mobileNumber: {}", correlationId, mobileNumber);
+        logger.debug("fetchCustomerDetails methods start");
         CustomerDetailsDto  customerDetailsDto = this.iCustomersService.fetchCustomerDetails(mobileNumber, correlationId);
+        logger.debug("fetchCustomerDetails methods end");
         return ResponseEntity.ok(customerDetailsDto);
     }
 }

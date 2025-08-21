@@ -108,8 +108,9 @@ public class LoansController {
                                                      @RequestParam
                                                                @Pattern(regexp="(^$|[0-9]{10})",message = "Mobile number must be 10 digits")
                                                                String mobileNumber) {
-        logger.debug("Correlation Id: {}", correlationId);
+        logger.debug("fatchLoanDetails starts");
         LoansDto loansDto = iLoansService.fetchLoan(mobileNumber);
+        logger.debug("fatchLoanDetails ends");
         return ResponseEntity.status(HttpStatus.OK).body(loansDto);
     }
 

@@ -7,7 +7,7 @@ services:
       - 7946
       - 9095
     volumes:
-      - ./observability/loki/loki-config.yaml:/etc/loki/config.yaml
+      - ../observability/loki/loki-config.yaml:/etc/loki/config.yaml
     depends_on:
       - minio
     healthcheck:
@@ -27,7 +27,7 @@ services:
       - 7946
       - 9095
     volumes:
-      - ./observability/loki/loki-config.yaml:/etc/loki/config.yaml
+      - ../observability/loki/loki-config.yaml:/etc/loki/config.yaml
     healthcheck:
       test: [ "CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:3100/ready || exit 1" ]
       interval: 10s
@@ -42,7 +42,7 @@ services:
     image: grafana/promtail:2.8.3
     platform: linux/arm64
     volumes:
-      - ./observability/promtail/promtail-local-config.yaml:/etc/promtail/config.yml:ro
+      - ../observability/promtail/promtail-local-config.yaml:/etc/promtail/config.yml:ro
       - /var/run/docker.sock:/var/run/docker.sock
     command:
       - --config.file=/etc/promtail/config.yml
@@ -70,7 +70,7 @@ services:
     ports:
       - 9000
     volumes:
-      - ./.data/minio:/data
+      - ../.data/minio:/data
     healthcheck:
       test: [ "CMD", "curl", "-f", "http://localhost:9000/minio/health/live" ]
       interval: 15s
@@ -83,13 +83,36 @@ services:
   backend:
     image: grafana/loki:latest
     volumes:
-      - ./observability/loki/loki-config.yaml:/etc/loki/config.yaml
+      - ../observability/loki/loki-config.yaml:/etc/loki/config.yaml
     ports:
       - "3100"
       - "7946"
     command: "-config.file=/etc/loki/config.yaml -target=backend -legacy-read-mode=false"
     depends_on:
       - gateway
+    extends:
+      file: common-config.yml
+      service: network-deploy-service
+  prometheus:
+    image: prom/prometheus:v2.45.0
+    container_name: prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ../observability/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+    extends:
+      file: common-config.yml
+      service: network-deploy-service
+  tempo:
+    image: grafana/tempo
+    container_name: tempo
+    command: -config.file=/etc/tempo-config.yml
+    ports:
+      - "3110:3110"
+      - "4317:4317"
+      - "4318:4318"
+    volumes:
+      - ../observability/tempo/tempo.yml:/etc/tempo-config.yml
     extends:
       file: common-config.yml
       service: network-deploy-service
@@ -105,20 +128,10 @@ services:
       - sh
       - -euc
       - |
-        mkdir -p /etc/grafana/provisioning/datasources
-        cat <<EOF > /etc/grafana/provisioning/datasources/ds.yaml
-        apiVersion: 1
-        datasources:
-          - name: Loki
-            type: loki
-            access: proxy
-            url: http://gateway:3100
-            jsonData:
-              httpHeaderName1: "X-Scope-OrgID"
-            secureJsonData:
-              httpHeaderValue1: "tenant1"
-        EOF
         /run.sh
+    volumes:
+      - ../observability/grafana/datasource.yml:/etc/grafana/provisioning/datasources/datasource.yml
+
     ports:
       - "3000:3000"
     healthcheck:
@@ -210,6 +223,7 @@ services:
     extends:
       file: common-config.yml
       service: microservice-db-config
+
   accountsdb-ms:
     container_name: accountsdb
     ports:
@@ -290,6 +304,7 @@ services:
       service: microservice-configserver-config
     environment:
       SPRING_APPLICATION_NAME: "eurekaserver"
+      OTEL_SERVICE_NAME: "eurekaserver"
 
   accounts:
     image: "yakoubouldbouchiba/accounts:s11"
@@ -311,6 +326,7 @@ services:
         condition: service_healthy
     environment:
       SPRING_APPLICATION_NAME: "accounts"
+      OTEL_SERVICE_NAME: "accounts"
       SPRING_DATASOURCE_URL: jdbc:mysql://accountsdb-ms:3306/accountsdb
     extends:
       file: common-config.yml
@@ -340,6 +356,7 @@ services:
           memory: 700m
     environment:
       SPRING_APPLICATION_NAME: "loans"
+      OTEL_SERVICE_NAME: "loans"
       SPRING_DATASOURCE_URL: jdbc:mysql://loansdb-ms:3306/loansdb
     extends:
       file: common-config.yml
@@ -369,6 +386,7 @@ services:
           memory: 700m
     environment:
       SPRING_APPLICATION_NAME: "loans2"
+      OTEL_SERVICE_NAME: "loans2"
       SPRING_DATASOURCE_URL: jdbc:mysql://loansdb-ms:3306/loansdb
     extends:
       file: common-config.yml
@@ -378,7 +396,7 @@ services:
     image: "yakoubouldbouchiba/cards:s11"
     container_name: cards-ms
     ports:
-      - "9000:9000"
+      - "9099:9000"
     healthcheck:
       test: "curl --fail --silent localhost:9000/actuator/health/readiness | grep UP || exit 1"
       interval: 10s
@@ -398,6 +416,7 @@ services:
           memory: 700m
     environment:
       SPRING_APPLICATION_NAME: "cards"
+      OTEL_SERVICE_NAME: "cards"
       SPRING_DATASOURCE_URL: jdbc:mysql://cardsdb-ms:3306/cardsdb
     extends:
       file: common-config.yml
@@ -421,6 +440,7 @@ services:
       redis:
         condition: service_healthy
     environment:
+      OTEL_SERVICE_NAME: "gatewayserver"
       SPRING_APPLICATION_NAME: "gatewayserver"
       SPRING_DATA_REDIS_CONNECT-TIMEOUT: 2s
       SPRING_DATA_REDIS_HOST: redis

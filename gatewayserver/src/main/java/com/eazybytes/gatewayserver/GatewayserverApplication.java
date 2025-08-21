@@ -98,4 +98,7 @@ public class GatewayserverApplication {
 		return exchange -> Mono.just(exchange.getRequest().getQueryParams().getFirst("user"))
 				.defaultIfEmpty("anonymous");
 	}
+
+
 }
+
