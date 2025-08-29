@@ -20,4 +20,7 @@ public class Accounts extends  BaseEntity {
     @Column(name="branch_address")
     private String branchAddress;
 
+    @Column(name = "communciation_sw")
+    private  Boolean communicationSw;
+
 }

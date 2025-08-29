@@ -85,7 +85,7 @@
 				<version>3.4.5</version>
 				<configuration>
 					<to>
-						<image>yakoubouldbouchiba/${project.artifactId}:s12</image>
+						<image>yakoubouldbouchiba/${project.artifactId}:s13</image>
 					</to>
 				</configuration>
 			</plugin>

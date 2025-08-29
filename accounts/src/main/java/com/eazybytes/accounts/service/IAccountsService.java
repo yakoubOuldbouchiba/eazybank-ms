@@ -31,5 +31,13 @@ public interface IAccountsService {
      */
     boolean deleteAccount(String mobileNumber);
 
+    /**
+     *
+     * @param accountNumber
+     * @return
+     */
+
+    boolean updateCommunacationStatus(Long accountNumber);
+
 
 }
