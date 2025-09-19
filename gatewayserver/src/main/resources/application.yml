@@ -18,9 +18,9 @@ spring:
             locator:
               enabled: true
               lower-case-service-id: true
-      httpclient:
-        connect-timeout: 1000
-        response-timeout: 2s
+          httpclient:   # ⬅️ moved here
+            connect-timeout: 1000
+            response-timeout: 2s
   security:
     oauth2:
       resourceserver:

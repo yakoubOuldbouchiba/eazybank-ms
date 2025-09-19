@@ -10,7 +10,7 @@ spring:
         git:
           uri: "https://github.com/yakoubOuldbouchiba/eazybank-config.git"
           default-label: main
-          timeout: 5
+          timeout: 25
           clone-on-start: true
           force-pull: true
         #native:

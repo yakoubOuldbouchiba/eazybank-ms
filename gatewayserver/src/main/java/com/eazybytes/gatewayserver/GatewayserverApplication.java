@@ -61,7 +61,7 @@ public class GatewayserverApplication {
 										)
 								)
 								.metadata(RESPONSE_TIMEOUT_ATTR, 20000)
-								.metadata(CONNECT_TIMEOUT_ATTR, 200)
+								.metadata(CONNECT_TIMEOUT_ATTR, 5000)
 								.uri("lb://loans"))
 				.route(p ->
 						p.path("/eazybank/cards/**")
@@ -90,7 +90,7 @@ public class GatewayserverApplication {
 
 	@Bean
 	public RedisRateLimiter redisRateLimiter() {
-		return new RedisRateLimiter(1, 1, 1);
+		return new RedisRateLimiter(10, 20, 1);
 	}
 
 	@Bean
